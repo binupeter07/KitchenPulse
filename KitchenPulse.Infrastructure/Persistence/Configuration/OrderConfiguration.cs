@@ -73,6 +73,43 @@ public class OrderConfiguration : IEntityTypeConfiguration<Order>
             lineBuilder.Property(l => l.Course)
                         .HasConversion<short>();
 
+            lineBuilder.OwnsMany<RemovedIngredient>("_removed", removedBuilder =>
+            {
+                removedBuilder.ToTable("OrderLineRemovedIngredients");
+
+                removedBuilder.WithOwner().HasForeignKey("OrderLineId");
+
+                removedBuilder.HasOne(r => r.Ingredient)
+                                .WithMany()
+                                .HasForeignKey("IngredientId")
+                                .IsRequired()
+                                .OnDelete(DeleteBehavior.Restrict);
+
+                removedBuilder.HasKey("OrderLineId", "IngredientId");
+
+                removedBuilder.Navigation(r => r.Ingredient).AutoInclude();
+            });
+
+            lineBuilder.OwnsMany<ExtraIngredient>("_extras", extraBuilder =>
+            {
+                extraBuilder.ToTable("OrderLineExtras");
+
+                extraBuilder.WithOwner().HasForeignKey("OrderLineId");
+
+                extraBuilder.HasOne(e => e.Ingredient)
+                                .WithMany()
+                                .HasForeignKey("IngredientId")
+                                .IsRequired()
+                                .OnDelete(DeleteBehavior.Restrict);
+
+                extraBuilder.HasKey("OrderLineId", "IngredientId");
+
+                extraBuilder.Navigation(e => e.Ingredient).AutoInclude();
+            });
+
+            lineBuilder.Property<List<Allergen>>("_customerAllergies")
+                        .HasColumnName("CustomerAllergies");
+
             lineBuilder.Ignore(l => l.Removed);
             lineBuilder.Ignore(l => l.Extras);
             lineBuilder.Ignore(l => l.CustomerAllergies);

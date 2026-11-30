@@ -314,6 +314,11 @@ namespace KitchenPulse.Infrastructure.Migrations
                             b1.Property<int>("Quantity")
                                 .HasColumnType("int");
 
+                            b1.PrimitiveCollection<string>("_customerAllergies")
+                                .IsRequired()
+                                .HasColumnType("nvarchar(max)")
+                                .HasColumnName("CustomerAllergies");
+
                             b1.HasKey("Id");
 
                             b1.HasIndex("DishId");
@@ -336,7 +341,63 @@ namespace KitchenPulse.Infrastructure.Migrations
                             b1.WithOwner()
                                 .HasForeignKey("OrderId");
 
+                            b1.OwnsMany("KitchenPulse.Domain.Entities.ExtraIngredient", "_extras", b2 =>
+                                {
+                                    b2.Property<Guid>("OrderLineId")
+                                        .HasColumnType("uniqueidentifier");
+
+                                    b2.Property<Guid>("IngredientId")
+                                        .HasColumnType("uniqueidentifier");
+
+                                    b2.HasKey("OrderLineId", "IngredientId");
+
+                                    b2.HasIndex("IngredientId");
+
+                                    b2.ToTable("OrderLineExtras", (string)null);
+
+                                    b2.HasOne("KitchenPulse.Domain.Entities.Ingredient", "Ingredient")
+                                        .WithMany()
+                                        .HasForeignKey("IngredientId")
+                                        .OnDelete(DeleteBehavior.Restrict)
+                                        .IsRequired();
+
+                                    b2.WithOwner()
+                                        .HasForeignKey("OrderLineId");
+
+                                    b2.Navigation("Ingredient");
+                                });
+
+                            b1.OwnsMany("KitchenPulse.Domain.Entities.RemovedIngredient", "_removed", b2 =>
+                                {
+                                    b2.Property<Guid>("OrderLineId")
+                                        .HasColumnType("uniqueidentifier");
+
+                                    b2.Property<Guid>("IngredientId")
+                                        .HasColumnType("uniqueidentifier");
+
+                                    b2.HasKey("OrderLineId", "IngredientId");
+
+                                    b2.HasIndex("IngredientId");
+
+                                    b2.ToTable("OrderLineRemovedIngredients", (string)null);
+
+                                    b2.HasOne("KitchenPulse.Domain.Entities.Ingredient", "Ingredient")
+                                        .WithMany()
+                                        .HasForeignKey("IngredientId")
+                                        .OnDelete(DeleteBehavior.Restrict)
+                                        .IsRequired();
+
+                                    b2.WithOwner()
+                                        .HasForeignKey("OrderLineId");
+
+                                    b2.Navigation("Ingredient");
+                                });
+
                             b1.Navigation("Dish");
+
+                            b1.Navigation("_extras");
+
+                            b1.Navigation("_removed");
                         });
 
                     b.Navigation("_lines");

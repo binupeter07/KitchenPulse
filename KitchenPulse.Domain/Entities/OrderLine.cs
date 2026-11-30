@@ -5,8 +5,8 @@ namespace KitchenPulse.Domain.Entities;
 
 public class OrderLine
 {
-    private readonly List<Ingredient> _removed = new();
-    private readonly List<Ingredient> _extras = new();
+    private readonly List<RemovedIngredient> _removed = new();
+    private readonly List<ExtraIngredient> _extras = new();
     private readonly List<Allergen> _customerAllergies = new();
 
 
@@ -16,8 +16,8 @@ public class OrderLine
     public Course Course { get; private set; }
     public bool IsDone { get; private set; }
     public bool IsSent { get; private set; }
-    public IReadOnlyCollection<Ingredient> Removed => _removed;
-    public IReadOnlyCollection<Ingredient> Extras => _extras;
+    public IReadOnlyCollection<Ingredient> Removed => _removed.Select(r => r.Ingredient).ToList();
+    public IReadOnlyCollection<Ingredient> Extras => _extras.Select(e => e.Ingredient).ToList();
     public IReadOnlyCollection<Allergen> CustomerAllergies => _customerAllergies;
     public bool HasCustomerAllergy => _customerAllergies.Any();
     public IReadOnlyCollection<Allergen> Allergens => IngredientsOnPlate
@@ -34,8 +34,8 @@ public class OrderLine
 
     private IEnumerable<Ingredient> IngredientsOnPlate => Dish.RecipeLines
         .Select(rl => rl.Ingredient)
-        .Where(i => !_removed.Contains(i))
-        .Concat(_extras);
+        .Where(i => !_removed.Any(r => r.Ingredient.Id == i.Id))
+        .Concat(_extras.Select(e => e.Ingredient));
 
 
     private OrderLine()
@@ -70,14 +70,14 @@ public class OrderLine
             throw new ArgumentException($"There is no {ingredient.Name} in {Dish.Name}.", nameof(ingredient));
         }
 
-        if (_extras.Contains(ingredient))
+        if (_extras.Any(e => e.Ingredient.Id == ingredient.Id))
         {
             throw new InvalidOperationException($"{ingredient.Name} can't be added as an extra and removed at the same time.");
         }
 
-        if (!_removed.Contains(ingredient))
+        if (!_removed.Any(r => r.Ingredient.Id == ingredient.Id))
         {
-            _removed.Add(ingredient);
+            _removed.Add(new RemovedIngredient(ingredient));
         }
     }
 
@@ -85,7 +85,7 @@ public class OrderLine
     {
         ArgumentNullException.ThrowIfNull(ingredient);
 
-        if (_removed.Contains(ingredient))
+        if (_removed.Any(r => r.Ingredient.Id == ingredient.Id))
         {
             throw new InvalidOperationException($"{ingredient.Name} can't be removed and added as an extra at the same time.");
         }
@@ -95,9 +95,9 @@ public class OrderLine
             throw new InvalidOperationException($"{ingredient.Name} has no extra portion set.");
         }
 
-        if (!_extras.Contains(ingredient))
+        if (!_extras.Any(e => e.Ingredient.Id == ingredient.Id))
         {
-            _extras.Add(ingredient);
+            _extras.Add(new ExtraIngredient(ingredient));
         }
     }
 
@@ -105,9 +105,9 @@ public class OrderLine
     {
         foreach (var ingredient in UnsafeIngredients)
         {
-            if (_extras.Contains(ingredient))
+            if (_extras.Any(e => e.Ingredient.Id == ingredient.Id))
             {
-                _extras.Remove(ingredient);
+                _extras.RemoveAll(e => e.Ingredient.Id == ingredient.Id);
             }
             else
             {
@@ -142,14 +142,14 @@ public class OrderLine
 
         foreach (var recipeLine in Dish.RecipeLines)
         {
-            if (!_removed.Contains(recipeLine.Ingredient))
+            if (!_removed.Any(r => r.Ingredient.Id == recipeLine.Ingredient.Id))
             {
                 var amount = recipeLine.Quantity * Quantity;
                 movements.Add(StockMovement.Sale(siteId, recipeLine.Ingredient, amount, occurredAtUtc, reference));
             }
         }
 
-        foreach (var extra in _extras)
+        foreach (var extra in _extras.Select(e => e.Ingredient))
         {
             var amount = extra.ExtraPortion * Quantity;
             movements.Add(StockMovement.Sale(siteId, extra, amount, occurredAtUtc, reference));

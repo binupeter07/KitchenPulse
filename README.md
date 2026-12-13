@@ -4,7 +4,7 @@
 
 Designed and built by a former Head Chef, from problems I dealt with on the line every day.
 
-> **Status:** In active development. The domain layer (the core business rules) is complete and covered by unit tests. Database storage is done for ingredients (with allergens), sites, stock levels and stock movements. Dishes, orders and the API are next. See the [roadmap](#roadmap).
+> **Status:** In active development. The domain layer (the core business rules) is complete and covered by unit tests, and everything is stored in SQL Server: ingredients, sites, stock, dishes and orders, including each customer's removed ingredients, extras and allergies. The API is next. See the [roadmap](#roadmap).
 
 ---
 
@@ -22,10 +22,12 @@ KitchenPulse connects to the restaurant's till and turns every order into clear 
 
 ## Features
 
-### Built (domain layer)
+### Built (domain rules and database)
 
 - **Menu and recipes:** ingredients with allergens, units and storage type; dishes with recipes, prices and the station that cooks them (grill, fryer, front).
-- **Orders from the till:** order lines with quantities, removed ingredients ("no cheese") and extras ("+ bacon"), with validation that stops impossible combinations.
+- **Orders:**
+  - eat-in and takeaway orders, with separate order numbers that restart every trading day at each site
+  - order lines with quantities, removed ingredients ("no cheese") and extras ("+ bacon"), with validation that stops impossible combinations
 - **Allergen safety:**
   - works out the allergens of what is *actually on the plate* after the customer's changes, not just the menu
   - records the customer's allergy on the specific dish it applies to
@@ -41,6 +43,7 @@ KitchenPulse connects to the restaurant's till and turns every order into clear 
   - each site keeps its own stock level per ingredient, updated from stock movements
   - stock movements are append-only: they can be added but never changed or deleted
   - stock below zero is allowed but flagged, as a sign that something (usually a delivery) wasn't recorded
+- **Data storage:** everything above is stored in SQL Server with Entity Framework Core, and a reloaded order comes back exactly as it was entered, with every allergy check still giving the right answer.
 
 ### Planned
 
@@ -99,7 +102,8 @@ A few choices that shaped the code:
 4. **Stock is a diary plus a running total, per site.** Stock movements are the history: every change is recorded and never edited, which gives a full history for audits and stocktake differences. `StockLevel` is the running total for each site and ingredient, so reading the stock is instant even after years of history. A rowversion concurrency token on the stock level stops two orders updating the same stock row from losing an update.
 5. **Quantities are always positive, and the movement type decides the direction.** Movements are created through named methods (`StockMovement.Sale(...)`, `StockMovement.Delivery(...)`), so a sale can never be recorded as a delivery by mistake.
 6. **The domain never trusts the screen.** Even if a button is hidden, the domain still enforces the rule, because the same rules are reached from the till, the kitchen screens and the API.
-7. **The database is a second line of defence.** Foreign keys use Restrict, so related rows can't be deleted by accident. Check constraints on the enum columns reject invalid values, site names are unique, and the DbContext refuses to modify or delete stock movements (append-only).
+7. **The database is a second line of defence.** Foreign keys use Restrict, so related rows can't be deleted by accident. Check constraints on the enum columns reject invalid values, site and dish names are unique, and the DbContext refuses to modify or delete stock movements (append-only).
+8. **Order numbers follow the trading day, not the calendar.** Tills restart their numbers every day, and a late service after midnight still belongs to the evening it started. So each order stores a business date decided by the till, and an order number is unique per site, trading day and order type (eat-in or takeaway).
 
 ---
 
@@ -122,7 +126,7 @@ Or open the solution in Visual Studio and run all tests from Test Explorer.
 ## Roadmap
 
 - [x] **Stage 1a:** Domain: menu, orders, allergen checks, kitchen flow, stock movements
-- [ ] **Stage 1b:** Database, API, POS simulator and live kitchen screens (in progress: database for ingredients, sites and stock is done; dishes, orders, API, POS simulator and kitchen screens are next)
+- [ ] **Stage 1b:** Database, API, POS simulator and live kitchen screens (in progress: the database is done; the API, POS simulator and kitchen screens are next)
 - [ ] **Stage 2:** Deliveries, suppliers, purchase orders, waste and weekly stocktake
 - [ ] **Stage 3:** Fridge temperature monitoring, alerts, Kafka and Redis
 - [ ] **Stage 4:** Staff, roles, rota and audit log

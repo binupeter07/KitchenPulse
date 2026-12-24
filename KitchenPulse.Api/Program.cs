@@ -1,5 +1,7 @@
 using KitchenPulse.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
+using KitchenPulse.Application.Common;   
+using KitchenPulse.Application.Dishes;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -11,6 +13,9 @@ builder.Services.AddOpenApi();
 
 builder.Services.AddDbContext<KitchenPulseDbContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("KitchenPulse")));
+
+builder.Services.AddScoped<IKitchenPulseDbContext>(sp => sp.GetRequiredService<KitchenPulseDbContext>());  
+builder.Services.AddScoped<DishQueries>();
 
 var app = builder.Build();
 

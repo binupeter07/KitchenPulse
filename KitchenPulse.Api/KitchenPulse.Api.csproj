@@ -23,8 +23,4 @@
     <ProjectReference Include="..\KitchenPulse.Infrastructure\KitchenPulse.Infrastructure.csproj" />
   </ItemGroup>
 
-  <ItemGroup>
-    <Folder Include="Controllers\" />
-  </ItemGroup>
-
 </Project>

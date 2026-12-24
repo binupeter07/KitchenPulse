@@ -2,6 +2,7 @@ using KitchenPulse.Application.Common;
 using KitchenPulse.Application.Dishes;
 using KitchenPulse.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
+using Scalar.AspNetCore;
 using System.Text.Json.Serialization;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -30,6 +31,7 @@ if (app.Environment.IsDevelopment())
     await DevelopmentDataSeeder.SeedAsync(db);
 
     app.MapOpenApi();
+    app.MapScalarApiReference();
 }
 
 app.UseHttpsRedirection();

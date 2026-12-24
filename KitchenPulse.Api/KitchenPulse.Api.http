@@ -6,4 +6,4 @@ Accept: application/json
 ###
 
 ###
-GET {{KitchenPulse.Api_HostAddress}}/dishes
+GET {{KitchenPulse.Api_HostAddress}}/dishes0

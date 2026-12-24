@@ -1,13 +1,16 @@
-using KitchenPulse.Infrastructure.Persistence;
-using Microsoft.EntityFrameworkCore;
 using KitchenPulse.Application.Common;   
 using KitchenPulse.Application.Dishes;
+using KitchenPulse.Infrastructure.Persistence;
+using Microsoft.EntityFrameworkCore;
+using System.Text.Json.Serialization;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 
-builder.Services.AddControllers();
+builder.Services.AddControllers()
+    .AddJsonOptions(options =>
+        options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
 
@@ -22,6 +25,10 @@ var app = builder.Build();
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
 {
+    using var scope = app.Services.CreateScope();
+    var db = scope.ServiceProvider.GetRequiredService<KitchenPulseDbContext>();
+    await DevelopmentDataSeeder.SeedAsync(db);
+
     app.MapOpenApi();
 }
 

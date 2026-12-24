@@ -20,4 +20,17 @@ public class DishesController : ControllerBase
         var dishes = await _dishQueries.GetAllAsync();
         return dishes;
     }
+
+    [HttpGet("{id:guid}")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<ActionResult<DishDetailResponse>> GetById(Guid id)
+    {
+        var dish = await _dishQueries.GetByIdAsync(id);
+        if(dish is null)
+        {
+            return NotFound();
+        }
+        return dish;
+    }
 }

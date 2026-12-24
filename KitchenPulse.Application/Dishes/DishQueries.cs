@@ -1,4 +1,5 @@
 ﻿using KitchenPulse.Application.Common;
+using KitchenPulse.Domain.Entities;
 using Microsoft.EntityFrameworkCore;
 
 namespace KitchenPulse.Application.Dishes;
@@ -18,5 +19,19 @@ public sealed class DishQueries
             .OrderBy(d => d.Name)
             .Select(d => new DishResponse(d.Id, d.Name, d.Description, d.Price, d.Station))
             .ToListAsync();
+    }
+
+    public async Task<DishDetailResponse?> GetByIdAsync(Guid id)
+    {
+        var dish = await _db.Dishes
+            .AsNoTracking()
+            .FirstOrDefaultAsync(d => d.Id == id);
+
+        if (dish is null)
+        {
+            return null;
+        }
+
+        return new DishDetailResponse(dish.Id, dish.Name, dish.Description, dish.Price, dish.Station, dish.Allergens.OrderBy(a => a).ToList());
     }
 }

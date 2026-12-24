@@ -1,9 +1,10 @@
-﻿using KitchenPulse.Domain.Entities;
+﻿using KitchenPulse.Application.Common;
+using KitchenPulse.Domain.Entities;
 using Microsoft.EntityFrameworkCore;
 
 namespace KitchenPulse.Infrastructure.Persistence;
 
-public class KitchenPulseDbContext : DbContext
+public class KitchenPulseDbContext : DbContext, IKitchenPulseDbContext
 {
     public KitchenPulseDbContext(DbContextOptions<KitchenPulseDbContext> options) : base(options)
     {

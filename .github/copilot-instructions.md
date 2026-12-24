@@ -13,8 +13,8 @@
 - Food-safety assistant (RAG): answers questions like cooking times from documents.
 
 Built / in progress: allergens, stock and orders (Domain); persistence for
-Ingredient, Site, StockLevel and StockMovement (Infrastructure).
-Planned (do not build unless asked): fridges, RAG, login and roles.
+Ingredient, Site, StockLevel, StockMovement, Dish and Order (Infrastructure);
+API: GET /dishes and GET /dishes/{id} (Application + Api).
 
 Design every decision for high data volume and high traffic.
 

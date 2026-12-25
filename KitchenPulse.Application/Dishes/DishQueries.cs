@@ -13,19 +13,19 @@ public sealed class DishQueries
         _db = db;
     }
 
-    public async Task<List<DishResponse>> GetAllAsync()
+    public async Task<List<DishResponse>> GetAllAsync(CancellationToken cancellationToken)
     {
         return await _db.Dishes
             .OrderBy(d => d.Name)
             .Select(d => new DishResponse(d.Id, d.Name, d.Description, d.Price, d.Station))
-            .ToListAsync();
+            .ToListAsync(cancellationToken);
     }
 
-    public async Task<DishDetailResponse?> GetByIdAsync(Guid id)
+    public async Task<DishDetailResponse?> GetByIdAsync(Guid id, CancellationToken cancellationToken)
     {
         var dish = await _db.Dishes
             .AsNoTracking()
-            .FirstOrDefaultAsync(d => d.Id == id);
+            .FirstOrDefaultAsync(d => d.Id == id, cancellationToken);
 
         if (dish is null)
         {

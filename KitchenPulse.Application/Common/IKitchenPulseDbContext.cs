@@ -6,4 +6,6 @@ namespace KitchenPulse.Application.Common;
 public interface IKitchenPulseDbContext
 {
     DbSet<Dish> Dishes { get; }
+    DbSet<Site> Sites { get; }
+    DbSet<Ingredient> Ingredients { get; }
 }

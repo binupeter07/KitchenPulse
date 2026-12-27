@@ -8,6 +8,26 @@ public static class DevelopmentDataSeeder
 {
     public static async Task SeedAsync(KitchenPulseDbContext db)
     {
+        await SeedSitesAsync(db);
+        await SeedMenuAsync(db);
+    }
+
+    private static async Task SeedSitesAsync(KitchenPulseDbContext db)
+    {
+        if (await db.Sites.AnyAsync())
+        {
+            return;
+        }
+
+        db.Sites.AddRange(
+            new Site("Athlone"),
+            new Site("Waterford"));
+
+        await db.SaveChangesAsync();
+    }
+
+    private static async Task SeedMenuAsync(KitchenPulseDbContext db)
+    {
         if (await db.Dishes.AnyAsync())
         {
             return;

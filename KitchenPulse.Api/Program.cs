@@ -30,6 +30,7 @@ builder.Services.AddScoped<DishQueries>();
 builder.Services.AddScoped<SiteQueries>();
 builder.Services.AddScoped<IngredientQueries>();
 builder.Services.AddScoped<CreateOrder>();
+builder.Services.AddScoped<OrderQueries>();
 
 var app = builder.Build();
 app.UseExceptionHandler();

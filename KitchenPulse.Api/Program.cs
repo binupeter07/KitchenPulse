@@ -1,6 +1,8 @@
-using KitchenPulse.Application.Common;   
+using KitchenPulse.Api.ErrorHandling;
+using KitchenPulse.Application.Common;
 using KitchenPulse.Application.Dishes;
 using KitchenPulse.Application.Ingredients;
+using KitchenPulse.Application.Orders;
 using KitchenPulse.Application.Sites;
 using KitchenPulse.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
@@ -20,13 +22,17 @@ builder.Services.AddOpenApi();
 builder.Services.AddDbContext<KitchenPulseDbContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("KitchenPulse")));
 
-builder.Services.AddScoped<IKitchenPulseDbContext>(sp => sp.GetRequiredService<KitchenPulseDbContext>());  
+builder.Services.AddProblemDetails();
+builder.Services.AddExceptionHandler<DomainExceptionHandler>();
+
+builder.Services.AddScoped<IKitchenPulseDbContext>(sp => sp.GetRequiredService<KitchenPulseDbContext>());
 builder.Services.AddScoped<DishQueries>();
 builder.Services.AddScoped<SiteQueries>();
 builder.Services.AddScoped<IngredientQueries>();
+builder.Services.AddScoped<CreateOrder>();
 
 var app = builder.Build();
-
+app.UseExceptionHandler();
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
 {

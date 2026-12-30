@@ -1,5 +1,5 @@
 using KitchenPulse.Api.ErrorHandling;
-using KitchenPulse.Application.Common;   
+using KitchenPulse.Application.Common;
 using KitchenPulse.Application.Dishes;
 using KitchenPulse.Application.Ingredients;
 using KitchenPulse.Application.Orders;
@@ -25,14 +25,14 @@ builder.Services.AddDbContext<KitchenPulseDbContext>(options =>
 builder.Services.AddProblemDetails();
 builder.Services.AddExceptionHandler<DomainExceptionHandler>();
 
-builder.Services.AddScoped<IKitchenPulseDbContext>(sp => sp.GetRequiredService<KitchenPulseDbContext>());  
+builder.Services.AddScoped<IKitchenPulseDbContext>(sp => sp.GetRequiredService<KitchenPulseDbContext>());
 builder.Services.AddScoped<DishQueries>();
 builder.Services.AddScoped<SiteQueries>();
 builder.Services.AddScoped<IngredientQueries>();
 builder.Services.AddScoped<CreateOrder>();
 
 var app = builder.Build();
-app.UseExceptionHandler();  
+app.UseExceptionHandler();
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
 {

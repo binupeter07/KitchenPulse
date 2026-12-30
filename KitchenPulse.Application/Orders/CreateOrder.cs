@@ -56,15 +56,51 @@ public sealed class CreateOrder
 
         // Step 4: next order number
 
-        var lastOrderNumber = await _db.Orders
-            .Where(o => o.SiteId == request.SiteId
-                     && o.BusinessDate == request.BusinessDate
-                     && o.OrderType == request.OrderType)
-            .MaxAsync(o => (int?)o.OrderNumber, cancellationToken) ?? 0;
+        const int maxAttempts = 3;
 
-        var nextOrderNumber = lastOrderNumber + 1;
-        // Step 5: build the order through the Domain
+        for (var attempt = 1; ; attempt++)
+        {
 
+            var lastOrderNumber = await _db.Orders
+                .Where(o => o.SiteId == request.SiteId
+                         && o.BusinessDate == request.BusinessDate
+                         && o.OrderType == request.OrderType)
+                .MaxAsync(o => (int?)o.OrderNumber, cancellationToken) ?? 0;
+
+            var nextOrderNumber = lastOrderNumber + 1;
+            // Step 5: build the order through the Domain
+
+            var order = BuildOrder(request, dishes, removedIngredients, nextOrderNumber);
+            // Step 6: save
+
+            _db.Orders.Add(order);
+
+            try
+            {
+                await _db.SaveChangesAsync(cancellationToken);
+                return new CreateOrderResponse(order.Id, order.OrderNumber);
+
+            }
+            catch (DbUpdateException) when (attempt < maxAttempts)
+            {
+                var numberTaaken = await _db.Orders
+                    .AnyAsync(o => o.SiteId == request.SiteId
+                              && o.BusinessDate == request.BusinessDate
+                              && o.OrderType == request.OrderType
+                              && o.OrderNumber == nextOrderNumber, cancellationToken);
+
+                if (!numberTaaken)
+                {
+                    throw;
+                }
+
+                _db.Orders.Remove(order);
+            }
+        }
+    }
+
+    private static Order BuildOrder(CreateOrderRequest request, List<Dish> dishes, List<Ingredient> removedIngredients, int nextOrderNumber)
+    {
         var order = new Order(request.SiteId, nextOrderNumber, request.Table, DateTime.UtcNow, request.OrderType, request.BusinessDate);
 
         var dishesById = dishes.ToDictionary(d => d.Id);
@@ -83,12 +119,7 @@ public sealed class CreateOrder
                 line.AddCustomerAllergy(allergy);
             }
         }
-        // Step 6: save
 
-        _db.Orders.Add(order);
-
-        await _db.SaveChangesAsync(cancellationToken);
-
-        return new CreateOrderResponse(order.Id, order.OrderNumber);
+        return order;
     }
 }

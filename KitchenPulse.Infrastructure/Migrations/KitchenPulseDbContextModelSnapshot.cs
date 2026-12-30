@@ -85,7 +85,7 @@ namespace KitchenPulse.Infrastructure.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("Ingredients");
+                    b.ToTable("Ingredients", (string)null);
                 });
 
             modelBuilder.Entity("KitchenPulse.Domain.Entities.Order", b =>
